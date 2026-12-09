@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08090d">
+<title>Әке — сізге арналады</title>
+<style>
+:root{--gold:#e4c47d;--white:#f7f0df;--muted:#aaa394;--bg:#08090d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Georgia,"Times New Roman",serif;min-height:100vh;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
+main{position:relative;z-index:2}
+.hero{min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;padding:70px 22px 55px;position:relative}
+.inner{max-width:760px;width:100%}
+.kicker{font:10px Arial,sans-serif;letter-spacing:6px;color:var(--gold);text-transform:uppercase;opacity:.9}
+h1{font-size:clamp(62px,16vw,132px);font-weight:400;letter-spacing:.13em;margin:22px 0 4px;color:var(--white);text-shadow:0 0 45px #e4c47d24}
+.rule{width:76px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:25px auto}
+.subtitle{font:clamp(11px,2.3vw,14px) Arial,sans-serif;letter-spacing:4px;color:#d8c9a7;line-height:2}
+.hero-copy{font-size:clamp(17px,3.5vw,22px);line-height:1.85;color:#c8c0b1;max-width:590px;margin:28px auto 32px}
+button{font:11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--white);background:#e4c47d12;border:1px solid #e4c47d88;padding:16px 24px;cursor:pointer;transition:.25s}
+button:hover{background:#e4c47d25;box-shadow:0 0 28px #e4c47d20;transform:translateY(-2px)}
+.scroll{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);font:9px Arial,sans-serif;letter-spacing:4px;color:#857b67;white-space:nowrap}
+section{max-width:850px;margin:auto;padding:80px 24px;text-align:center}
+.label{font:10px Arial,sans-serif;letter-spacing:5px;color:var(--gold)}
+h2{font-size:clamp(30px,7vw,54px);font-weight:400;margin:18px 0 25px}
+.poem{font-size:clamp(18px,4vw,25px);line-height:2.05;color:#e6ddca}
+.poem span{display:block;opacity:0;transform:translateY(15px);transition:opacity .8s,transform .8s}
+.poem span.show{opacity:1;transform:none}
+.letter{border-top:1px solid #e4c47d55;border-bottom:1px solid #e4c47d55;padding:35px 22px;margin-top:25px;font-size:clamp(17px,3.5vw,22px);line-height:2;color:#d5cbb8}
+.signature{font-style:italic;color:var(--gold);margin-top:22px}
+.final{min-height:80svh;display:flex;align-items:center;justify-content:center;padding:80px 22px;text-align:center;background:radial-gradient(ellipse at center,#80602a20,transparent 65%)}
+.final h2{font-size:clamp(38px,9vw,78px);line-height:1.35;color:var(--gold)}
+.final p{font:11px Arial,sans-serif;letter-spacing:3px;line-height:2;color:#b9ad94}
+footer{text-align:center;padding:24px;color:#756d5e;font:9px Arial,sans-serif;letter-spacing:3px}
+.hidden{display:none!important}
+#reveal{min-height:100svh;display:grid;place-items:center;padding:25px;text-align:center}
+.envelope{width:min(330px,85vw);height:220px;position:relative;margin:25px auto;cursor:pointer;perspective:800px}
+.env-base{position:absolute;inset:0;background:linear-gradient(145deg,#7b5b2d,#c7a45f);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.env-flap{position:absolute;inset:0;background:linear-gradient(145deg,#e0c17b,#8e6b35);clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;transition:transform .8s;z-index:3}
+.env-letter{position:absolute;left:8%;right:8%;bottom:8%;height:80%;background:#f1e6ce;color:#302718;padding:20px 12px;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1.5;transition:transform .9s;z-index:2}
+.envelope.open .env-flap{transform:rotateX(180deg);z-index:1}
+.envelope.open .env-letter{transform:translateY(-95px)}
+.hint{font:10px Arial,sans-serif;letter-spacing:3px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas><div class="noise"></div>
+<main>
+<header class="hero">
+ <div class="inner">
+  <div class="kicker">БҮГІНГІ КҮН — ЕРЕКШЕ КҮН</div>
+  <h1>ӘКЕ</h1>
+  <div class="subtitle">СІЗГЕ АРНАЛҒАН БІР ҮЗІМ ЖЫЛУ</div>
+  <div class="rule"></div>
+  <p class="hero-copy">Кейбір адамдар өмірімізге жай ғана келмейді.<br>Олар өміріміздің берік тірегіне айналады.</p>
+  <button onclick="document.getElementById('reveal').scrollIntoView({behavior:'smooth'})">СІЗГЕ АРНАЛҒАН ХАТТЫ АШУ</button>
+ </div>
+ <div class="scroll">ТӨМЕН ЖЫЛЖЫТЫҢЫЗ ↓</div>
+</header>
+
+<section id="reveal">
+ <div>
+  <div class="label">КІШКЕНТАЙ СЫЙЛЫҚ</div>
+  <h2>Жүректен шыққан хат</h2>
+  <p class="hint">КОНВЕРТТІ БАСЫҢЫЗ</p>
+  <div class="envelope" id="env" onclick="this.classList.toggle('open')">
+   <div class="env-base"></div>
+   <div class="env-letter">Әке, бұл хатта сізге айтқым келген ең маңызды сөздер бар.</div>
+   <div class="env-flap"></div>
+  </div>
+  <p class="hint">АШЫЛҒАН СОҢ ТӨМЕНГЕ ЖЫЛЖЫҢЫЗ</p>
+ </div>
+</section>
+
+<section>
+ <div class="label">АЙТЫЛМАЙ ҚАЛАТЫН АЛҒЫС</div>
+ <h2>Әке, рақмет сізге</h2>
+ <div class="poem" id="poem">
+  <span>Қанша жасқа келсем де,</span>
+  <span>Сіздей жанның бары — бақ.</span>
+  <span>Үйдің шамы сөнбесін,</span>
+  <span>Жүрген жолыңыз болсын ақ.</span>
+  <span style="height:16px"></span>
+  <span>Еңбегіңіз — өнеге,</span>
+  <span>Ақылыңыз — жол нұсқар.</span>
+  <span>Аман жүріңіз әрдайым,</span>
+  <span>Алдыңыздан бақ құшар.</span>
+ </div>
+</section>
+
+<section>
+ <div class="label">ЖЕКЕ АЛҒЫС</div>
+ <h2>Сізге айтарым...</h2>
+ <div class="letter">
+  Әке, кейде алғысымды сөзбен жеткізе бермейтін шығармын. Бірақ сіздің әр еңбегіңізді, әр қамқорлығыңызды бағалаймын. Біз үшін жасаған жақсылығыңыз ешқашан ұмытылмайды. Сізге мықты денсаулық, ұзақ ғұмыр, көңіл тыныштығын тілеймін. Әр күніңіз қуанышқа толы болсын. Әрдайым ортамызда аман-есен жүріңіз!
+  <div class="signature">Ізгі тілекпен, балаңыз.</div>
+ </div>
+</section>
+
+<div class="final">
+ <div>
+  <div class="label">БҮГІН СІЗДІҢ МЕРЕКЕҢІЗ</div>
+  <h2>Туған күніңізбен,<br>ӘКЕ!</h2>
+  <div class="rule"></div>
+  <p>ЗОР ДЕНСАУЛЫҚ · ҰЗАҚ ҒҰМЫР · БАҚЫТТЫ ӨМІР</p>
+  <p style="margin-top:35px;color:#e4c47d">СІЗ БАРДА — БІЗ БАРМЫЗ.</p>
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})">ҚАЙТА ОҚУ</button>
+ </div>
+</div>
+<footer>СҮЙІСПЕНШІЛІКПЕН ЖАСАЛДЫ · ТЕК СІЗ ҮШІН</footer>
+</main>
+<script>
+const c=document.getElementById('stars'),ctx=c.getContext('2d');let w,h,stars=[];
+function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;stars=Array.from({length:Math.min(100,Math.floor(innerWidth/5))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5+.3,a:Math.random()*.55+.15,s:Math.random()*.22+.04}))}
+function draw(){ctx.clearRect(0,0,w,h);for(const p of stars){p.y-=p.s*devicePixelRatio;if(p.y<0){p.y=h;p.x=Math.random()*w}ctx.beginPath();ctx.arc(p.x,p.y,p.r*devicePixelRatio,0,Math.PI*2);ctx.fillStyle=`rgba(228,196,125,${p.a})`;ctx.fill()}requestAnimationFrame(draw)}
+addEventListener('resize',resize);resize();draw();
+const spans=[...document.querySelectorAll('#poem span')];const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){spans.forEach((s,i)=>setTimeout(()=>s.classList.add('show'),i*320));obs.disconnect()}}),{threshold:.2});obs.observe(document.querySelector('#poem'));
+</script>
+</body></html>
